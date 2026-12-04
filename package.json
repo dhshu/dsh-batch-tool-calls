@@ -1,6 +1,6 @@
 {
   "name": "dsh-batch-tool-calls",
-  "version": "1.1.2",
+  "version": "1.1.3",
   "description": "DSH 插件：让 Agent 在一个步骤里批量发起互不依赖的工具调用，减少步数与提示缓存重读量。",
   "type": "module",
   "main": "lib/index.js",
@@ -42,11 +42,11 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/liancha22/dsh-batch-tool-calls.git"
+    "url": "git+https://github.com/dhshu/dsh-batch-tool-calls.git"
   },
   "author": "liancha22 <1784351702@qq.com>",
-  "homepage": "https://github.com/liancha22/dsh-batch-tool-calls#readme",
+  "homepage": "https://github.com/dhshu/dsh-batch-tool-calls#readme",
   "bugs": {
-    "url": "https://github.com/liancha22/dsh-batch-tool-calls/issues"
+    "url": "https://github.com/dhshu/dsh-batch-tool-calls/issues"
   }
 }

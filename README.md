@@ -3,7 +3,8 @@
 > DSH（DeepSeek Harness）插件：让 Agent 在**一个步骤**里批量发起互不依赖的工具调用 —— 步数更少，
 > 提示缓存重读量更小，同样的任务更省钱。
 
-仓库：<https://github.com/liancha22/dsh-batch-tool-calls>
+仓库：<https://github.com/dhshu/dsh-batch-tool-calls>（上游 <https://github.com/liancha22/dsh-batch-tool-calls> 的 fork，
+本仓库已合入上游 PR #5 的 session 格式 v4 修复）
 
 一个步骤 = 一次模型调用。每一步都会把整个对话上下文重新发一遍（**命中提示缓存同样计费**），
 所以「一步多做几件事」直接决定的不是速度，而是账单。
@@ -54,7 +55,7 @@
 
 - **压缩后补一条短提醒**：插件监听会话的 `compaction/end`（日志事件，成功才不带 `error`），
   在**下一次** `agent/pre-step` 往这一步的已认领用户消息之后插入一条几十 token 的
-  `notice` 消息（来源标成 `plugin`，不会在历史里被当成用户说的话）。
+  `notice` 消息（来源标成 `plugin:batch-tool-calls`，不会在历史里被当成用户说的话）。
   这就是模型被压缩打断后恢复工作的那一步 —— 提醒正好落在它眼前。同一次压缩只提醒一次。
   这是本插件**唯一**会往对话里写消息的动作；设 `reassertAfterCompaction: false` 即可完全关闭
   （关掉后插件就退化成 v1.0.0 的纯静态提示段，不注册任何监听）。
@@ -84,8 +85,8 @@
 **A. 从 GitHub（已发布，推荐）**
 
 ```bash
-# 应用内：插件页 → 从 GitHub 安装 → 填 liancha22/dsh-batch-tool-calls
-python3 "$DSH_HOME/plugin-manager.py" github liancha22 dsh-batch-tool-calls
+# 应用内：插件页 → 从 GitHub 安装 → 填 dhshu/dsh-batch-tool-calls
+python3 "$DSH_HOME/plugin-manager.py" github dhshu dsh-batch-tool-calls
 # 装完重启该 profile 生效
 ```
 
@@ -228,6 +229,16 @@ dsh plugin --profile <profile> remove dsh-batch-tool-calls
 disposer 由 Cordis 生命周期接管）。
 
 ## 更新记录
+
+### 1.1.3
+
+- 修复 DSH 0.2.2（session 格式 v4）下的 v4 bug：压缩后注入的 `notice` 仍写已退役的
+  `{ kind: 'plugin', plugin: … }`，v4 编码器抛
+  `SessionFormatError: format v4 message requires a producer-owned source kind`，
+  导致该 Session 的 jsonl 写入与 `sessionPersistence.flush()` 持续失败。
+  现改为 producer-owned kind `plugin:batch-tool-calls`（与 v3→v4 迁移派生值一致，
+  两代历史读回同一形态），并去掉 `plugin` 字段（合入上游 PR #5）。
+- 测试同步：verify / integration 断言改用 `source.kind`，新增「不再带 `plugin` 字段」回归保护。
 
 ### 1.1.2
 
